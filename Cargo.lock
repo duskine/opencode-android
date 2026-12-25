@@ -2574,7 +2574,7 @@ dependencies = [
 
 [[package]]
 name = "opencode-app"
-version = "0.1.0"
+version = "0.0.1"
 dependencies = [
  "android-activity",
  "android_logger",
@@ -2586,7 +2586,7 @@ dependencies = [
 
 [[package]]
 name = "opencode-core"
-version = "0.1.0"
+version = "0.0.1"
 dependencies = [
  "anyhow",
  "opencode-ai",
