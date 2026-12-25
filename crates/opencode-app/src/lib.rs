@@ -50,7 +50,7 @@ fn android_main(app: android_activity::AndroidApp) {
             }
         }
         cx.spawn(async |_cx| {
-            match agent_loop::run_once("List the files in the current directory.").await {
+            match agent_loop::run_agent("List the files in the current directory.", 5).await {
                 Ok(text) => log::info!("agent result: {text}"),
                 Err(e) => log::error!("agent error: {e}"),
             }
