@@ -2,17 +2,15 @@
 extern crate gpui_mobile;
 
 #[cfg(target_os = "android")]
-use gpui::{prelude::*, App, Application, Render, Window, WindowOptions, div, SharedString};
+use gpui::{prelude::*, App, Application, Render, Window, WindowOptions, div};
 #[cfg(target_os = "android")]
 use gpui_mobile::android::jni;
 #[cfg(target_os = "android")]
-use opencode_core::chat;
-#[cfg(target_os = "android")]
-use std::sync::Arc;
+use opencode_core::{agent_loop, sessions::Sessions, store::Store};
 
 #[cfg(target_os = "android")]
 struct RootView {
-    status: SharedString,
+    status: String,
 }
 
 #[cfg(target_os = "android")]
@@ -44,15 +42,18 @@ fn android_main(app: android_activity::AndroidApp) {
 
     Application::with_platform(shared.into_rc()).run(|cx: &mut App| {
         log::info!("opencode-android: opening window");
-        let view = cx.new(|_cx| RootView { status: "OpenCode (Android) — running chat…".into() });
-        // Kick off a streaming chat in the background.
-        cx.spawn(async move |cx| {
-            match chat::stream_openai("Say hello in one sentence.").await {
-                Ok(text) => log::info!("chat result: {text}"),
-                Err(e) => log::error!("chat error: {e}"),
+        // Create an in-memory session store and run one agent turn.
+        if let Ok(store) = Store::in_memory() {
+            let sessions = Sessions::new(store);
+            if let Ok(s) = sessions.create("s1", "/workspace") {
+                log::info!("session created: {}", s.id);
             }
-            let _ = cx;
-            let _ = view;
+        }
+        cx.spawn(async |_cx| {
+            match agent_loop::run_once("List the files in the current directory.").await {
+                Ok(text) => log::info!("agent result: {text}"),
+                Err(e) => log::error!("agent error: {e}"),
+            }
         }).detach();
         cx.open_window(WindowOptions::default(), |_window, cx| {
             cx.new(|_cx| RootView { status: "OpenCode (Android)".into() })
