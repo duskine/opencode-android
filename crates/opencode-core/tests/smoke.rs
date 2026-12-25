@@ -24,3 +24,25 @@ fn list_tools_nonempty() {
     let d = Dispatcher::new();
     assert!(!d.tool_names().is_empty());
 }
+
+#[test]
+fn model_ref_parse() {
+    use opencode_core::model::ModelRef;
+    let m = ModelRef::from_str("openai/gpt-4.1-mini").unwrap();
+    assert_eq!(m.provider, "openai");
+    assert_eq!(m.model, "gpt-4.1-mini");
+}
+
+#[test]
+fn compaction_triggers() {
+    use opencode_core::compaction;
+    assert!(compaction::should_compact(900, 1000));
+    assert!(!compaction::should_compact(100, 1000));
+}
+
+#[test]
+fn permissions_default_ask() {
+    use opencode_core::permissions::{Effect, Ruleset};
+    let r = Ruleset::default();
+    assert_eq!(r.effect_for("anything"), Effect::Ask);
+}
