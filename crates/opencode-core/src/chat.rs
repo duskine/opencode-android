@@ -74,6 +74,56 @@ pub async fn run_agent_native(prompt: &str) -> anyhow::Result<String> {
         .tool(list_tool)
         .tool(write_tool)
         .tool(Tool::raw(
+            "grep",
+            "Search file contents for a pattern.",
+            json!({"type":"object","properties":{"pattern":{"type":"string"},"path":{"type":"string"}},"required":["pattern"]}),
+        )
+        .execute(|input, _ctx| async move {
+            let pat = input.get("pattern").and_then(|v| v.as_str()).unwrap_or("");
+            let path = input.get("path").and_then(|v| v.as_str()).unwrap_or(".");
+            let mut out = String::new();
+            fn walk(dir: &std::path::Path, pat: &str, out: &mut String) {
+                if let Ok(entries) = std::fs::read_dir(dir) {
+                    for e in entries.flatten() {
+                        let p = e.path();
+                        if p.is_dir() { walk(&p, pat, out); }
+                        else if let Ok(s) = std::fs::read_to_string(&p) {
+                            for (i, line) in s.lines().enumerate() {
+                                if line.contains(pat) {
+                                    out.push_str(&format!("{}:{}:{}\n", p.display(), i+1, line));
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            walk(std::path::Path::new(path), pat, &mut out);
+            Ok(serde_json::json!({"matches": out}))
+        }))
+        .tool(Tool::raw(
+            "find",
+            "Find files by name substring.",
+            json!({"type":"object","properties":{"name":{"type":"string"},"path":{"type":"string"}},"required":["name"]}),
+        )
+        .execute(|input, _ctx| async move {
+            let name = input.get("name").and_then(|v| v.as_str()).unwrap_or("");
+            let path = input.get("path").and_then(|v| v.as_str()).unwrap_or(".");
+            let mut out = String::new();
+            fn walk(dir: &std::path::Path, name: &str, out: &mut String) {
+                if let Ok(entries) = std::fs::read_dir(dir) {
+                    for e in entries.flatten() {
+                        let p = e.path();
+                        if p.file_name().and_then(|n| n.to_str()).map(|n| n.contains(name)).unwrap_or(false) {
+                            out.push_str(&format!("{}\n", p.display()));
+                        }
+                        if p.is_dir() { walk(&p, name, out); }
+                    }
+                }
+            }
+            walk(std::path::Path::new(path), name, &mut out);
+            Ok(serde_json::json!({"files": out}))
+        }))
+        .tool(Tool::raw(
             "shell",
             "Run a shell command.",
             json!({"type":"object","properties":{"command":{"type":"string"}},"required":["command"]}),
