@@ -26,6 +26,7 @@ pub mod worktree;
 pub mod permission_prompt;
 pub mod permissions;
 pub mod tools;
+pub mod terminal;
 pub mod agent_loop;
 pub mod dispatch;
 
