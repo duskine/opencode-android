@@ -10,6 +10,7 @@ pub mod store;
 pub mod agent;
 pub mod chat;
 pub mod config;
+pub mod form;
 pub mod model;
 pub mod plugins;
 pub mod vcs;
