@@ -46,3 +46,15 @@ fn permissions_default_ask() {
     let r = Ruleset::default();
     assert_eq!(r.effect_for("anything"), Effect::Ask);
 }
+
+#[test]
+fn sessions_create_list() {
+    use opencode_core::sessions::Sessions;
+    use opencode_core::store::Store;
+    let store = Store::in_memory().unwrap();
+    let s = Sessions::new(store);
+    s.create("id1", "/tmp").unwrap();
+    let list = s.list().unwrap();
+    assert_eq!(list.len(), 1);
+    assert_eq!(list[0].id, "id1");
+}
