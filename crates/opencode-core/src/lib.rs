@@ -10,6 +10,7 @@ pub mod agent;
 pub mod chat;
 pub mod config;
 pub mod plugins;
+pub mod permissions;
 pub mod tools;
 pub mod agent_loop;
 pub mod dispatch;
