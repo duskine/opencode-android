@@ -1,0 +1,17 @@
+//! opencode-core: the on-device agent harness.
+//!
+//! Pure Rust, no HTTP listener, no WebSocket, no `opencode pair`.
+//! Model inference goes through `opencode-ai` with its default features,
+//! which deliberately exclude the `websocket` and `full` feature bundles.
+
+pub mod session;
+pub mod store;
+pub mod agent;
+pub mod chat;
+pub mod tools;
+
+pub use session::Session;
+pub use store::Store;
+
+/// Re-export the AI client so callers don't depend on opencode-ai directly.
+pub use opencode_ai::Client as AiClient;

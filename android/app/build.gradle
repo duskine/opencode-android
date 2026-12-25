@@ -1,0 +1,34 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'dev.opencode.android'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "dev.opencode.android"
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName "0.1.0"
+        ndk { abiFilters "arm64-v8a", "x86_64" }
+    }
+
+    sourceSets {
+        main {
+            // Rust .so lands here via cargo-ndk -o
+            jniLibs.srcDirs = ['src/main/jniLibs']
+            // gpui-mobile Java helpers are vendored under src/main/java
+        }
+    }
+
+    buildTypes {
+        debug { minifyEnabled false }
+        release { minifyEnabled false }
+    }
+}
+
+dependencies {
+    implementation 'androidx.core:core-splashscreen:1.0.1'
+}

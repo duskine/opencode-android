@@ -1,0 +1,9 @@
+/target
+/android-out
+/android/app/build
+/android/.gradle
+/android/app/src/main/jniLibs
+*.so
+*.apk
+C:/Android
+C:\Android
