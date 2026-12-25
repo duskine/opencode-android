@@ -9,6 +9,7 @@ pub mod store;
 pub mod agent;
 pub mod chat;
 pub mod tools;
+pub mod agent_loop;
 pub mod dispatch;
 
 pub use session::Session;
