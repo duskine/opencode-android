@@ -5,6 +5,7 @@
 //! which deliberately exclude the `websocket` and `full` feature bundles.
 
 pub mod session;
+pub mod sessions;
 pub mod store;
 pub mod agent;
 pub mod chat;
