@@ -9,6 +9,7 @@ pub mod sessions;
 pub mod store;
 pub mod agent;
 pub mod chat;
+pub mod compaction;
 pub mod config;
 pub mod form;
 pub mod model;
