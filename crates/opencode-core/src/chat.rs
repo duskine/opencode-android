@@ -73,6 +73,19 @@ pub async fn run_agent_native(prompt: &str) -> anyhow::Result<String> {
         .tool(read_tool)
         .tool(list_tool)
         .tool(write_tool)
+        .tool(Tool::raw(
+            "shell",
+            "Run a shell command.",
+            json!({"type":"object","properties":{"command":{"type":"string"}},"required":["command"]}),
+        )
+        .execute(|input, _ctx| async move {
+            let cmd = input.get("command").and_then(|v| v.as_str()).unwrap_or("");
+            let out = std::process::Command::new("sh").arg("-c").arg(cmd).output();
+            match out {
+                Ok(o) => Ok(serde_json::json!({"stdout": String::from_utf8_lossy(&o.stdout), "stderr": String::from_utf8_lossy(&o.stderr), "exit": o.status.code()})),
+                Err(e) => Ok(serde_json::json!({"error": e.to_string()})),
+            }
+        }))
         .collect()
         .await?;
     Ok(collected.message.text())
