@@ -1,6 +1,11 @@
 use crate::chat;
 use crate::dispatch::Dispatcher;
 
+/// Run an agent turn using native LLM tool-calling (opencode-ai agent_loop).
+pub async fn run_agent_native(user_message: &str) -> anyhow::Result<String> {
+    chat::run_agent_native(user_message).await
+}
+
 /// Run a named tool through the permission-gated dispatcher.
 pub fn execute_tool(name: &str, input: &str) -> Result<String, String> {
     Dispatcher::new().run(name, input)
