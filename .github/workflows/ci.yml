@@ -13,6 +13,8 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - name: Check opencode-core
         run: cargo check -p opencode-core
+      - name: Test opencode-core
+        run: cargo test -p opencode-core
 
   # Android build requires SDK/NDK; enable when runners are configured.
   # build-android:
