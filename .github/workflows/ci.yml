@@ -24,7 +24,7 @@ jobs:
   #         targets: aarch64-linux-android
   #     - name: Install Android SDK/NDK
   #       uses: android-actions/setup-android@v3
-  #     - name: Build
+  #     - name: Build (all ABIs)
   #       run: |
   #         cargo install cargo-ndk
-  #         cargo ndk -t arm64-v8a -P 31 -o ./android-out build -p opencode-app -j 1
+  #         cargo ndk -t armeabi-v7a -t arm64-v8a -t x86 -t x86_64 -P 31 -o ./android-out build -p opencode-app -j 1
