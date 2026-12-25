@@ -34,7 +34,7 @@ pub async fn run_agent(user_message: &str, max_turns: usize) -> anyhow::Result<S
     );
     for _ in 0..max_turns {
         let prompt = format!("{history}Assistant:");
-        let reply = chat::stream_openai(&prompt).await?;
+        let reply = chat::stream_openai(&prompt, None).await?;
         history.push_str(&format!("Assistant: {reply}\n"));
         if let Some((name, input)) = parse_tool_call(&reply) {
             let result = execute_tool(&name, &input).unwrap_or_else(|e| format!("ERROR: {e}"));

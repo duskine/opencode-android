@@ -3,9 +3,9 @@ use opencode_ai::providers::openai::OpenAi;
 use opencode_ai::tool::Tool;
 use serde_json::json;
 
-pub async fn stream_openai(prompt: &str) -> anyhow::Result<String> {
+pub async fn stream_openai(prompt: &str, model_name: Option<&str>) -> anyhow::Result<String> {
     let client = Client::default_http();
-    let model = OpenAi::from_env().model("gpt-4.1-mini");
+    let model = OpenAi::from_env().model(model_name.unwrap_or("gpt-4.1-mini"));
     let mut stream = client.stream(Request::prompt(model, prompt)).await?;
     let mut out = String::new();
     while let Some(ev) = stream.next().await {
