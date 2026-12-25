@@ -1,4 +1,5 @@
 use std::path::Path;
+use std::process::Command;
 
 pub trait Tool: Send + Sync {
     fn name(&self) -> &'static str;
@@ -45,6 +46,24 @@ impl Tool for WriteFile {
     }
 }
 
+pub struct Shell;
+impl Tool for Shell {
+    fn name(&self) -> &'static str { "shell" }
+    fn description(&self) -> &'static str { "Run a shell command, return stdout+stderr." }
+    fn run(&self, input: &str) -> Result<String, String> {
+        let out = Command::new("cmd")
+            .args(["/C", input.trim()])
+            .output()
+            .map_err(|e| e.to_string())?;
+        let mut s = String::from_utf8_lossy(&out.stdout).to_string();
+        s.push_str(&String::from_utf8_lossy(&out.stderr));
+        if !out.status.success() {
+            s.push_str(&format!("\n(exit {})", out.status));
+        }
+        Ok(s)
+    }
+}
+
 pub fn builtin_tools() -> Vec<Box<dyn Tool>> {
-    vec![Box::new(ReadFile), Box::new(ListDir), Box::new(WriteFile)]
+    vec![Box::new(ReadFile), Box::new(ListDir), Box::new(WriteFile), Box::new(Shell)]
 }
