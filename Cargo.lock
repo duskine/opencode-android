@@ -2656,6 +2656,7 @@ dependencies = [
 name = "opencode-app"
 version = "0.0.1"
 dependencies = [
+ "alacritty_terminal",
  "android-activity",
  "android_logger",
  "gpui",

@@ -12,6 +12,7 @@ path = "src/lib.rs"
 [dependencies]
 opencode-core.workspace = true
 gpui.workspace = true
+alacritty_terminal.workspace = true
 gpui-mobile.workspace = true
 log.workspace = true
 

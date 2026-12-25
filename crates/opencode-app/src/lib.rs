@@ -7,6 +7,8 @@ use gpui::{prelude::*, App, Application, Render, Window, WindowOptions, div, Sha
 use gpui_mobile::android::jni;
 #[cfg(target_os = "android")]
 use opencode_core::agent_loop;
+#[cfg(target_os = "android")]
+use opencode_core::terminal::Terminal;
 
 #[cfg(target_os = "android")]
 struct RootView {
@@ -42,6 +44,11 @@ fn android_main(app: android_activity::AndroidApp) {
 
     Application::with_platform(shared.into_rc()).run(|cx: &mut App| {
         log::info!("opencode-android: opening window");
+        // Smoke-test the embedded terminal (alacritty_terminal).
+        let mut term = Terminal::new(80, 24);
+        term.feed(b"hello terminal\r\n");
+        use alacritty_terminal::grid::Dimensions;
+        log::info!("terminal grid rows: {}", term.term.grid().screen_lines());
         cx.spawn(async |_cx| {
             match agent_loop::run_agent_native("List the files in the current directory.").await {
                 Ok(text) => log::info!("agent result: {text}"),
