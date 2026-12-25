@@ -1,5 +1,10 @@
-use crate::dispatch::Dispatcher;
 use crate::chat;
+use crate::dispatch::Dispatcher;
+
+/// Run a named tool through the permission-gated dispatcher.
+pub fn execute_tool(name: &str, input: &str) -> Result<String, String> {
+    Dispatcher::new().run(name, input)
+}
 
 /// Minimal agent loop (prompt-based tools).
 /// 1. Build a system prompt listing available tools.
