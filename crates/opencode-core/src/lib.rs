@@ -22,6 +22,7 @@ pub mod model;
 pub mod plugins;
 pub mod project;
 pub mod vcs;
+pub mod permission_prompt;
 pub mod permissions;
 pub mod tools;
 pub mod agent_loop;
