@@ -9,6 +9,7 @@ pub mod sessions;
 pub mod snapshot;
 pub mod store;
 pub mod agent;
+pub mod artifact;
 pub mod automation;
 pub mod chat;
 pub mod compaction;
