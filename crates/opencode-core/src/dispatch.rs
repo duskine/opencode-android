@@ -1,18 +1,17 @@
+use crate::permissions::{Effect, Ruleset};
 use crate::tools::{builtin_tools, Tool};
-
-pub enum Permission {
-    Allow,
-    Deny,
-    Ask,
-}
 
 pub struct Dispatcher {
     tools: Vec<Box<dyn Tool>>,
+    rules: Ruleset,
 }
 
 impl Dispatcher {
     pub fn new() -> Self {
-        Self { tools: builtin_tools() }
+        Self { tools: builtin_tools(), rules: Ruleset::default() }
+    }
+    pub fn with_rules(rules: Ruleset) -> Self {
+        Self { tools: builtin_tools(), rules }
     }
 
     pub fn tool_names(&self) -> Vec<&'static str> {
@@ -20,13 +19,13 @@ impl Dispatcher {
     }
 
     /// Run a tool by name with a permission check.
-    pub fn run(&self, name: &str, input: &str, perm: Permission) -> Result<String, String> {
-        match perm {
-            Permission::Deny => return Err(format!("permission denied: {name}")),
-            Permission::Ask => {
+    pub fn run(&self, name: &str, input: &str) -> Result<String, String> {
+        match self.rules.effect_for(name) {
+            Effect::Deny => return Err(format!("permission denied: {name}")),
+            Effect::Ask => {
                 // In a real app, prompt the user here. For now, allow.
             }
-            Permission::Allow => {}
+            Effect::Allow => {}
         }
         let tool = self.tools.iter().find(|t| t.name() == name)
             .ok_or_else(|| format!("unknown tool: {name}"))?;
