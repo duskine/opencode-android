@@ -17,6 +17,7 @@ pub mod lsp;
 pub mod mcp;
 pub mod model;
 pub mod plugins;
+pub mod project;
 pub mod vcs;
 pub mod permissions;
 pub mod tools;
