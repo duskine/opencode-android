@@ -12,6 +12,8 @@ pub mod chat;
 pub mod compaction;
 pub mod config;
 pub mod form;
+pub mod lsp;
+pub mod mcp;
 pub mod model;
 pub mod plugins;
 pub mod vcs;
