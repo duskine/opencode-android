@@ -12,6 +12,7 @@ pub mod chat;
 pub mod config;
 pub mod model;
 pub mod plugins;
+pub mod vcs;
 pub mod permissions;
 pub mod tools;
 pub mod agent_loop;
