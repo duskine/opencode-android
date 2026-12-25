@@ -34,9 +34,45 @@ pub async fn run_agent_native(prompt: &str) -> anyhow::Result<String> {
         }
     });
 
+    let list_tool = Tool::raw(
+        "list_dir",
+        "List entries in a directory.",
+        json!({"type":"object","properties":{"path":{"type":"string"}},"required":["path"]}),
+    )
+    .execute(|input, _ctx| async move {
+        let path = input.get("path").and_then(|v| v.as_str()).unwrap_or("");
+        match std::fs::read_dir(path) {
+            Ok(entries) => {
+                let mut out = String::new();
+                for e in entries.flatten() { out.push_str(&format!("{}\n", e.path().display())); }
+                Ok(serde_json::json!({"entries": out}))
+            }
+            Err(e) => Ok(serde_json::json!({"error": e.to_string()})),
+        }
+    });
+
+    let write_tool = Tool::raw(
+        "write_file",
+        "Write content to a file.",
+        json!({"type":"object","properties":{"path":{"type":"string"},"content":{"type":"string"}},"required":["path","content"]}),
+    )
+    .execute(|input, _ctx| async move {
+        let path = input.get("path").and_then(|v| v.as_str()).unwrap_or("");
+        let content = input.get("content").and_then(|v| v.as_str()).unwrap_or("");
+        if let Some(parent) = std::path::Path::new(path).parent() {
+            let _ = std::fs::create_dir_all(parent);
+        }
+        match std::fs::write(path, content) {
+            Ok(_) => Ok(serde_json::json!({"ok": true})),
+            Err(e) => Ok(serde_json::json!({"error": e.to_string()})),
+        }
+    });
+
     let collected = client
         .agent_loop(Request::prompt(model, prompt))
         .tool(read_tool)
+        .tool(list_tool)
+        .tool(write_tool)
         .collect()
         .await?;
     Ok(collected.message.text())
