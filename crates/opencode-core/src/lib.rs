@@ -6,6 +6,7 @@
 
 pub mod session;
 pub mod sessions;
+pub mod snapshot;
 pub mod store;
 pub mod agent;
 pub mod chat;
