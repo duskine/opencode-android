@@ -7,6 +7,7 @@
 pub mod session;
 pub mod sessions;
 pub mod snapshot;
+pub mod space;
 pub mod store;
 pub mod agent;
 pub mod artifact;
